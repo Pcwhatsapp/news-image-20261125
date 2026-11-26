@@ -15,7 +15,14 @@ DST = "/output/entry.png"
 def main():
     os.makedirs(os.path.dirname(DST), exist_ok=True)
     shutil.copyfile(SRC, DST)
-    print("wrote", DST, os.path.getsize(DST), "bytes")
+    size = os.path.getsize(DST)
+    with open(DST, "rb") as f:
+        magic = f.read(3)
+    if magic != b"\xff\xd8\xff":
+        raise SystemExit("output is not a JPEG image")
+    if size > 1048576:
+        raise SystemExit(f"output is {size} bytes, over the 1 MiB cap")
+    print("wrote", DST, size, "bytes")
 
 
 if __name__ == "__main__":
